@@ -1,5 +1,6 @@
 // Uses the installed app from a real Chrome: finds it, downloads a clip from the site and upscales it.
-//   node browser_check.mjs <extension folder>
+//   node browser_check.mjs <extension folder> [clip]
+// With a clip, Chrome gives that to the app instead of downloading one, and is closed half way: the app must still finish.
 // Runs in a throwaway profile. The app must be installed already.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -56,6 +57,23 @@ try {
   const app = await run(`(await chrome.runtime.sendMessage({ type: 'app' }))`);
   if (!app?.version) await quit(1, `BAD Chrome can't find the app: ${JSON.stringify(app)}`);
   console.log(`ok  Chrome found the app, version ${app.version}`);
+
+  if (process.argv[3]) {
+    const clip = resolve(process.argv[3]);
+    const result = clip.replace(/\.mp4$/, ' (2x).mp4');
+    await run(`(globalThis.port = chrome.runtime.connectNative('com.bettersearch.upscaler'), globalThis.said = {},
+      port.onMessage.addListener((m) => { if (m.type === 'job' && m.id === 'check') said = m; }),
+      port.postMessage(${JSON.stringify({ type: 'add', id: 'check', path: clip, scale: 2 })}))`);
+    let said;
+    for (const end = Date.now() + 30000; Date.now() < end && !(said?.state === 'running' && said.pct > 0); await sleep(100)) said = await run('said');
+    if (said?.state !== 'running') await quit(1, `BAD the app didn't get going: ${JSON.stringify(said)}`);
+    console.log(`ok  upscaling, ${said.pct}% when Chrome closed`);
+    await Promise.race([send('Browser.close').catch(() => {}), sleep(5000)]);
+    for (const end = Date.now() + 90000; Date.now() < end && !existsSync(result); await sleep(500));
+    const good = existsSync(result);
+    console.log(good ? `ok  finished without Chrome (${statSync(result).size} bytes)` : 'BAD never finished');
+    process.exit(good ? 0 : 1);
+  }
 
   const reply = await fetch(`https://www.sakugabooru.com/post.json?tags=id:${POST}`).catch((e) => ({ status: e.message }));
   if (!reply.ok) await quit(0, `SKIPPED the download: the site can't be reached from here (${reply.status})`);

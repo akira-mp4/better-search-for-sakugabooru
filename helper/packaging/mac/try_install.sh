@@ -21,7 +21,9 @@ find "$app" -type f \( -perm -u+x -o -name '*.dylib' -o -name '*.so' \) -print0 
 done | sort -V | tail -4
 
 echo "== From Chrome"
-node helper/packaging/browser_check.mjs .
+clip="$TMPDIR/from chrome.mp4"
+"$app/_internal/ffmpeg/ffmpeg" -v error -y -f lavfi -i testsrc2=s=854x480:r=24:d=10 -c:v libx264 -pix_fmt yuv420p "$clip"
+node helper/packaging/browser_check.mjs . "$clip"
 tail -n 12 "$support/SakugaUpscaler/log.txt"
 
 echo "== Undo"
