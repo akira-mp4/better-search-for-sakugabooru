@@ -1,0 +1,28 @@
+Better Search for Sakugabooru
+=============================
+
+1. The extension (Chrome, Edge or Brave)
+
+   - Right-click Better-Search-for-Sakugabooru.zip and choose Extract All.
+     Put the folder somewhere you will keep it. If you delete it, the extension stops working.
+   - Go to chrome://extensions (or edge://extensions, brave://extensions).
+   - Turn on Developer mode.
+   - Click Load unpacked and pick the folder you just extracted.
+
+2. The upscaler (Windows only, optional)
+
+   - Run Sakuga-Upscaler-Setup.exe.
+   - Windows may say "Windows protected your PC" because the app is not signed.
+     Only continue if you got this file from someone you trust: More info, then Run anyway.
+   - On sakugabooru.com open Downloads and press Check again.
+
+Now point at any clip, press the arrow in its corner and pick a size.
+The upscaled video lands in your downloads folder, inside a folder called Sakugabooru.
+
+Without step 2 everything still works, but you get the original video.
+
+Updating from an older version?
+
+   - Replace the old extension folder with the new one, then press the reload arrow on
+     the extension's card at chrome://extensions.
+   - Run the new Sakuga-Upscaler-Setup.exe. It replaces the old app, and it is about twice as fast.

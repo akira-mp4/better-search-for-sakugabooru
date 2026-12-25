@@ -1,0 +1,3 @@
+#!/bin/bash
+# $2 is the folder the app was just installed in.
+"$2/SakugaUpscaler" --register

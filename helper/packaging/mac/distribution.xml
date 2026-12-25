@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Sakuga Upscaler</title>
+  <options customize="never" require-scripts="false" hostArchitectures="@ARCH@"/>
+  <!-- Into the user's own Library: no admin password, and browsers look there first. -->
+  <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+  <volume-check>
+    <allowed-os-versions><os-version min="12.0"/></allowed-os-versions>
+  </volume-check>
+  <choices-outline><line choice="app"/></choices-outline>
+  <choice id="app" title="Sakuga Upscaler"><pkg-ref id="com.bettersearch.upscaler"/></choice>
+  <pkg-ref id="com.bettersearch.upscaler" version="@VERSION@">app.pkg</pkg-ref>
+</installer-gui-script>

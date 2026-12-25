@@ -1,0 +1,3 @@
+/* Runs on the site's own page. Hides the old list while ours loads, so nothing flashes. */
+html.sbp-wait #content { visibility: hidden; }
+.sbp-old { display: none !important; }

@@ -1,0 +1,23 @@
+Sakuga Upscaler includes these third-party components. Their license texts are in the "licenses" folder.
+
+Real-ESRGAN models - BSD 3-Clause License, Copyright (c) 2021 Xintao Wang
+  https://github.com/xinntao/Real-ESRGAN
+  Included twice: as ncnn files, and converted to ONNX for the fast engine (same weights).
+  licenses\Real-ESRGAN-LICENSE.txt
+
+realesrgan-ncnn-vulkan (upscaling engine) - MIT License, Copyright (c) 2021 Xintao Wang
+  https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan
+  licenses\Real-ESRGAN-ncnn-vulkan-LICENSE.txt
+
+ncnn (neural network library used by the engine) - BSD 3-Clause License, Copyright (C) 2017 Tencent
+  https://github.com/Tencent/ncnn
+  licenses\ncnn-LICENSE.txt
+
+FFmpeg 9.0.2 (ffmpeg.exe, ffprobe.exe) - GNU General Public License version 3
+  Build: 9.0.2-full_build from https://www.gyan.dev/ffmpeg/builds/
+  Source code: https://github.com/FFmpeg/FFmpeg/commit/946fcce07b
+  The libraries compiled into this build and their sources are listed on the gyan.dev builds page.
+  licenses\FFmpeg-LICENSE.txt
+
+Python 3 - Python Software Foundation License
+  https://www.python.org/

@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Better Search for Sakugabooru",
+  "version": "1.2.0",
+  "description": "Smarter tag search, real filters, a cleaner post grid and upscaled downloads for sakugabooru.com.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1cY5Jqnp6AaUL4ank7Dnccb8jbMTUERQT6QtI+JyeYDsLkEvZX+wmh5l8WQ7see6YN0RtL/vkzLY0CSLAu8INp5cRNQgc8q8Y4rft5HJu485l1+ZGEXrildLPu97GBaDUkCinGcU5A+jVf1vXE2YJi0uFiC1WZy8brp/EE1ds8tGoKmlQ/YSZlTSpAczIgpDwP8d6TKYdFDHYUFLay1ql3RevXDsZTJ4uUsFKWtZsvk4doTrlVhMMVNvpu/fLdO5cV7ECzPbHNHPpjV9tGT0O+CjblWiLJ56o4RBm+8sqdysd48INYCk9TAEEof27YZ3iemvueHQwT5qIrZHeFOlwQIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "downloads",
+    "nativeMessaging",
+    "notifications"
+  ],
+  "action": {
+    "default_title": "Sakugabooru downloads",
+    "default_popup": "src/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.sakugabooru.com/*",
+        "https://sakugabooru.com/*"
+      ],
+      "css": [
+        "src/page.css"
+      ],
+      "js": [
+        "src/dom.js",
+        "src/files.js",
+        "src/query.js",
+        "src/tags.js",
+        "src/api.js",
+        "src/store.js",
+        "src/styles.js",
+        "src/searchbox.js",
+        "src/jobs.js",
+        "src/downloads.js",
+        "src/viewer.js",
+        "src/app.js",
+        "src/tray.js",
+        "src/main.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
