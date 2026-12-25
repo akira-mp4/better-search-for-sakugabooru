@@ -1,9 +1,7 @@
 # Builds and tests the Mac app on GitHub's Macs. The installers appear under "Artifacts" on the run's page.
+# Started by hand (Actions > Mac app > Run workflow), because Mac minutes count tenfold in a private repository.
 name: Mac app
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:

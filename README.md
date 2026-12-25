@@ -66,10 +66,10 @@ It needs Python, PyInstaller, Inno Setup 6, the Visual Studio 2022 C++ build too
 The Mac installer can only be made on a Mac, in one of two ways:
 
 - On a Mac: `brew install pkgconf nasm`, then `bash helper/packaging/build_mac.sh`.
-- On GitHub's Macs: every push builds it for Apple and Intel chips (`.github/workflows/mac.yml`). The files are under Artifacts on the run's page.
+- On GitHub's Macs: on the repository's Actions page pick **Mac app**, then **Run workflow**. It builds for Apple and Intel chips, and the files are under Artifacts on the run's page.
 
 Both check the picture against the Windows one and upscale a test clip before making the installer.
-GitHub also installs it and downloads a clip through Chrome.
+GitHub also installs it and upscales a clip through Chrome.
 
 ## How upscaling works
 
