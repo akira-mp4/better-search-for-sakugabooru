@@ -2,6 +2,8 @@
 
 A browser extension for Chrome, Edge and Brave that replaces the search and post list on sakugabooru.com, and can upscale the clips you download.
 
+![The post list with filters for sort, type, score, artist and rating, and a Narrow down list](docs/filters.webp)
+
 ## Install
 
 1. Download [Better-Search-for-Sakugabooru.zip](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest/download/Better-Search-for-Sakugabooru.zip) and unzip it somewhere you will keep it.
@@ -22,6 +24,8 @@ After changing any file, press the reload arrow on the extension's card.
 
 ## Search
 
+![Typing "nakamura yut" suggests the artist yutaka nakamura](docs/search.webp)
+
 - Type names in any order, with spaces: `nakamura yutaka`. Small typos and other spellings are fine.
 - Type several things at once: `fighting by yutaka nakamura not cgi`.
 - Click a tag in the box to require it, leave it out, or make it an "or" tag.
@@ -36,11 +40,19 @@ Sort, date posted, type (video, GIF, still), score, known or confirmed artist, r
 
 ## Viewing posts
 
+![A clip open in the large view, with frame stepping, slow motion and its tags](docs/viewer.webp)
+
 - Point at a post to play it. Click to open it large, with slow motion and frame stepping.
 - Keys in the large view: `←` `→` for other posts, `,` `.` for one frame, `Esc` to close.
 - **View options** has post details, cropping, tags to always hide, and a switch back to the old page.
 
 ## Downloads
+
+![The download box: original, or 2, 3 or 4 times bigger](docs/download.webp)
+
+![The same frame before and after 4x upscaling](docs/compare.webp)
+
+![Upscaling progress on the post and in a corner box](docs/progress.webp)
 
 - Point at a post and press the arrow in its top right corner, or press **Download** in the large view.
 - A box asks what you want: the original, or 2×, 3× or 4× bigger (2× turns 480p into 960p). It remembers your last choice.
@@ -50,6 +62,8 @@ Sort, date posted, type (video, GIF, still), score, known or confirmed artist, r
 - The original is replaced by the upscaled file. Tick **Keep the original file too** to have both.
 - GIFs and stills are saved as they are.
 - Upscaling carries on if you close the browser.
+
+The clips in these pictures are from sakugabooru.com and belong to their makers.
 
 ## Privacy
 
