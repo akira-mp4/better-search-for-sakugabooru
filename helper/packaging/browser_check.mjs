@@ -1,6 +1,7 @@
 // Uses the installed app from a real Chrome: finds it, downloads a clip from the site and upscales it.
-//   node browser_check.mjs <extension folder>
-// Runs in a throwaway profile. The app must be installed already.
+//   node browser_check.mjs <extension folder> [profile folder]
+// Runs in a throwaway profile, unless told otherwise. The app must be installed already.
+// Macs need the second one: Chrome looks for apps inside its profile folder there.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,8 +9,9 @@ import { join, resolve } from 'node:path';
 
 const chrome = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const POST = 307827; // a small old clip: 640x480, 8 seconds
-const dir = mkdtempSync(join(tmpdir(), 'sakuga-browser-'));
-const downloads = join(dir, 'downloads');
+const scratch = mkdtempSync(join(tmpdir(), 'sakuga-browser-'));
+const dir = process.argv[3] || scratch;
+const downloads = join(scratch, 'downloads');
 mkdirSync(join(dir, 'Default'), { recursive: true });
 mkdirSync(downloads);
 writeFileSync(join(dir, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));

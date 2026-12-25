@@ -9,9 +9,9 @@ permissions:
 jobs:
   build:
     strategy:
-      fail-fast: false
+      max-parallel: 1     # Mac minutes are scarce: Intel only starts when Apple chips passed
       matrix:
-        os: [macos-15, macos-15-intel]    # Apple chip, Intel chip
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -20,7 +20,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: brew install pkgconf nasm
+      - uses: actions/cache/restore@v6
+        id: tools
+        with: &tools
+          path: |
+            helper/build/mac/ffmpeg
+            helper/build/mac/esrgan
+          key: tools-${{ matrix.os }}-ffmpeg-9.0.2
       - run: bash helper/packaging/build_mac.sh
+      - uses: actions/cache/save@v6
+        if: steps.tools.outputs.cache-hit != 'true'
+        with: *tools
       - run: bash helper/packaging/mac/try_install.sh
       - uses: actions/upload-artifact@v7
         with:

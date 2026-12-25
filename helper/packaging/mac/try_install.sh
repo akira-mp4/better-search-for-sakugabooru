@@ -1,6 +1,8 @@
 #!/bin/bash
-# Installs the package the way a person would, then uses the installed app. For test Macs: it installs for real.
+# Installs the package the way a person would, then uses the installed app from Chrome.
+# Only for throwaway Macs: it installs for real and uses the normal Chrome profile.
 set -euo pipefail
+[ "${CI:-}" = true ] || { echo "This is for GitHub's test Macs." >&2; exit 1; }
 cd "$(dirname "$0")/../../.."
 support="$HOME/Library/Application Support"
 app="$support/SakugaUpscaler/app"
@@ -15,11 +17,13 @@ done
 
 echo "== Oldest macOS each part can run on"
 find "$app" -type f \( -perm -u+x -o -name '*.dylib' -o -name '*.so' \) -print0 | while IFS= read -r -d '' f; do
-  file -b "$f" | grep -q Mach-O && echo "$(otool -l "$f" | awk '/minos|LC_VERSION_MIN_MACOSX/{found=1} /minos/{print $2} /^ *version [0-9]+\.[0-9]+/{if(found)print $2}' | sort -V | tail -1) ${f#"$app"/}"
+  file -b "$f" | grep -q Mach-O && echo "$(otool -l "$f" | awk '/cmd /{old = $2 == "LC_VERSION_MIN_MACOSX"} /^ *minos /{print $2} old && /^ *version /{print $2}' | sort -V | tail -1) ${f#"$app"/}"
 done | sort -V | tail -4
 
 echo "== From Chrome"
-node helper/packaging/browser_check.mjs .
+# The same folder under another name: Chrome refuses to be driven in the normal one.
+ln -s "$support/Google/Chrome" "$TMPDIR/chrome-profile"
+node helper/packaging/browser_check.mjs . "$TMPDIR/chrome-profile"
 tail -n 12 "$support/SakugaUpscaler/log.txt"
 
 echo "== Undo"
