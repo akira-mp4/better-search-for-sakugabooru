@@ -57,7 +57,9 @@ chmod +x "$app/_internal/fast/SakugaEngine" "$app/_internal/ffmpeg/ffmpeg" "$app
 "$build/venv/bin/python" -B "$packaging/host_manifest.py" "$project/manifest.json" "$app/com.bettersearch.upscaler.json"
 cp "$packaging/THIRD_PARTY_NOTICES-mac.txt" "$app/"
 cp -R "$packaging/licenses" "$app/"
-"$build/venv/bin/python" -B "$packaging/smoke.py" "$app"
+small=()
+[ "$(uname -m)" = x86_64 ] && small=(--small)     # GitHub's Intel Macs need 14 seconds for one 480p frame
+"$build/venv/bin/python" -B "$packaging/smoke.py" "$app" ${small[@]+"${small[@]}"}
 
 echo "== Installer"
 pkgbuild --root "$app" --identifier com.bettersearch.upscaler --version "$version" --scripts "$packaging/mac" \

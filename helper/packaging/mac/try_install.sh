@@ -6,13 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 support="$HOME/Library/Application Support"
 app="$support/SakugaUpscaler/app"
+small="" clip_size=s=854x480:r=24:d=10
+[ "$(uname -m)" = x86_64 ] && small=--small clip_size=s=320x180:r=24:d=1      # very slow graphics
 manifest="$support/Google/Chrome/NativeMessagingHosts/com.bettersearch.upscaler.json"
 
 for round in "First install" "Install again on top"; do
   echo "== $round"
   installer -pkg release/Sakuga-Upscaler-Mac-*.pkg -target CurrentUserHomeDirectory
   cat "$manifest"; echo
-  python3 -B helper/packaging/smoke.py "$app"
+  python3 -B helper/packaging/smoke.py "$app" $small
 done
 
 echo "== Oldest macOS each part can run on"
@@ -22,7 +24,7 @@ done | sort -V | tail -4
 
 echo "== From Chrome"
 clip="$TMPDIR/from chrome.mp4"
-"$app/_internal/ffmpeg/ffmpeg" -v error -y -f lavfi -i testsrc2=s=854x480:r=24:d=10 -c:v libx264 -pix_fmt yuv420p "$clip"
+"$app/_internal/ffmpeg/ffmpeg" -v error -y -f lavfi -i "testsrc2=$clip_size" -c:v libx264 -pix_fmt yuv420p "$clip"
 node helper/packaging/browser_check.mjs . "$clip"
 tail -n 12 "$support/SakugaUpscaler/log.txt"
 

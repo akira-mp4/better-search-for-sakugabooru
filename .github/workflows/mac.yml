@@ -1,7 +1,13 @@
 # Builds and tests the Mac app on GitHub's Macs. The installers appear under "Artifacts" on the run's page.
 # Started by hand (Actions > Mac app > Run workflow), because Mac minutes count tenfold in a private repository.
 name: Mac app
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Which Macs to build for
+        type: choice
+        options: [both, macos-15, macos-15-intel]     # macos-15 has an Apple chip
 permissions:
   contents: read
 jobs:
@@ -9,7 +15,7 @@ jobs:
     strategy:
       max-parallel: 1     # Mac minutes are scarce: Intel only starts when Apple chips passed
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: ${{ fromJSON(inputs.mac == 'both' && '["macos-15", "macos-15-intel"]' || format('["{0}"]', inputs.mac)) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -27,7 +33,7 @@ jobs:
           key: tools-${{ matrix.os }}-ffmpeg-9.0.2
       - run: bash helper/packaging/build_mac.sh
       - uses: actions/cache/save@v6
-        if: steps.tools.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && steps.tools.outputs.cache-hit != 'true' && hashFiles('helper/build/mac/ffmpeg/bin/ffprobe') != '' }}
         with: *tools
       - run: bash helper/packaging/mac/try_install.sh
       - uses: actions/upload-artifact@v7
