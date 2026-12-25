@@ -4,15 +4,19 @@ A browser extension for Chrome, Edge and Brave that replaces the search and post
 
 ## Install
 
-1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and pick this folder.
-4. Open https://www.sakugabooru.com/post
+1. Download [Better-Search-for-Sakugabooru.zip](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest/download/Better-Search-for-Sakugabooru.zip) and unzip it somewhere you will keep it.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and pick the folder.
+5. Open https://www.sakugabooru.com/post
 
-To upscale downloads too, run **Sakuga-Upscaler-Setup.exe** (Windows 10 or 11, any graphics card with DirectX 12 or Vulkan).
-On a Mac (macOS 12 or later) open **Sakuga-Upscaler-Mac-arm64.pkg** for Apple chips or **Sakuga-Upscaler-Mac-x86_64.pkg** for Intel.
-`How to install.txt` has the steps for both.
-Then open **Downloads** on the site and press **Check again**. Without it, downloads save the original file.
+To upscale downloads too, get the Sakuga Upscaler for your computer from the [downloads page](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest):
+
+- Windows 10 or 11, any graphics card with DirectX 12 or Vulkan: **Sakuga-Upscaler-Setup.exe**
+- Mac with an Apple chip, macOS 12 or later: **Sakuga-Upscaler-Mac-arm64.pkg**
+- Mac with an Intel chip, macOS 12 or later: **Sakuga-Upscaler-Mac-x86_64.pkg**
+
+The downloads page has the steps. Then open **Downloads** on the site and press **Check again**. Without it, downloads save the original file.
 
 After changing any file, press the reload arrow on the extension's card.
 
