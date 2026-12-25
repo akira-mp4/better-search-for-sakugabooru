@@ -1,19 +1,19 @@
 // Uses the installed app from a real Chrome: finds it, downloads a clip from the site and upscales it.
-//   node browser_check.mjs <extension folder> [profile folder]
-// Runs in a throwaway profile, unless told otherwise. The app must be installed already.
-// Macs need the second one: Chrome looks for apps inside its profile folder there.
+//   node browser_check.mjs <extension folder>
+// Runs in a throwaway profile. The app must be installed already.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const chrome = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const POST = 307827; // a small old clip: 640x480, 8 seconds
-const scratch = mkdtempSync(join(tmpdir(), 'sakuga-browser-'));
-const dir = process.argv[3] || scratch;
-const downloads = join(scratch, 'downloads');
+const dir = mkdtempSync(join(tmpdir(), 'sakuga-browser-'));
+const downloads = join(dir, 'downloads');
 mkdirSync(join(dir, 'Default'), { recursive: true });
 mkdirSync(downloads);
+// On a Mac, Chrome looks for apps inside its profile folder. Lend this one what the installer wrote in the normal one.
+if (process.platform === 'darwin') symlinkSync(join(homedir(), 'Library/Application Support/Google/Chrome/NativeMessagingHosts'), join(dir, 'NativeMessagingHosts'));
 writeFileSync(join(dir, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));
 
 const browser = spawn(chrome, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${dir}`,
@@ -41,7 +41,7 @@ const quit = async (code, words) => {
   await Promise.race([send('Browser.close').catch(() => {}), sleep(3000)]);
   process.exit(code);
 };
-setTimeout(() => quit(1, 'BAD took too long'), 240000);
+setTimeout(() => quit(1, 'BAD took too long'), 150000);
 
 try {
   const { id } = await send('Extensions.loadUnpacked', { path: resolve(process.argv[2]) });
@@ -62,7 +62,7 @@ try {
   const [post] = await reply.json();
   await run(`chrome.runtime.sendMessage(${JSON.stringify({ type: 'download', post: post.id, url: post.file_url, name: 'browser check', scale: 2, keep: true })})`);
   let job;
-  for (const end = Date.now() + 180000; Date.now() < end; await sleep(500)) {
+  for (const end = Date.now() + 110000; Date.now() < end; await sleep(500)) {
     [job] = (await run(`(await chrome.storage.local.get({ downloads: [] })).downloads`)) || [];
     if (['done', 'failed', 'cancelled'].includes(job?.stage)) break;
   }

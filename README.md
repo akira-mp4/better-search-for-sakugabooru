@@ -10,7 +10,8 @@ A browser extension for Chrome, Edge and Brave that replaces the search and post
 4. Open https://www.sakugabooru.com/post
 
 To upscale downloads too, run **Sakuga-Upscaler-Setup.exe** (Windows 10 or 11, any graphics card with DirectX 12 or Vulkan).
-There is a Mac version as well, but it has to be built on a Mac first. See the end of this page.
+On a Mac (macOS 12 or later) open **Sakuga-Upscaler-Mac-arm64.pkg** for Apple chips or **Sakuga-Upscaler-Mac-x86_64.pkg** for Intel.
+`How to install.txt` has the steps for both.
 Then open **Downloads** on the site and press **Check again**. Without it, downloads save the original file.
 
 After changing any file, press the reload arrow on the extension's card.
@@ -65,10 +66,10 @@ It needs Python, PyInstaller, Inno Setup 6, the Visual Studio 2022 C++ build too
 The Mac installer can only be made on a Mac, in one of two ways:
 
 - On a Mac: `brew install pkgconf nasm`, then `bash helper/packaging/build_mac.sh`.
-- On GitHub's Macs: put this folder in a GitHub repository. `.github/workflows/mac.yml` builds it for Apple and Intel chips.
+- On GitHub's Macs: every push builds it for Apple and Intel chips (`.github/workflows/mac.yml`). The files are under Artifacts on the run's page.
 
 Both check the picture against the Windows one and upscale a test clip before making the installer.
-The Mac version has not been run yet.
+GitHub also installs it and downloads a clip through Chrome.
 
 ## How upscaling works
 

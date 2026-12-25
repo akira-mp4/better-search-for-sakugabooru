@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the package the way a person would, then uses the installed app from Chrome.
-# Only for throwaway Macs: it installs for real and uses the normal Chrome profile.
+# Only for throwaway Macs: it installs for real.
 set -euo pipefail
 [ "${CI:-}" = true ] || { echo "This is for GitHub's test Macs." >&2; exit 1; }
 cd "$(dirname "$0")/../../.."
@@ -21,9 +21,7 @@ find "$app" -type f \( -perm -u+x -o -name '*.dylib' -o -name '*.so' \) -print0 
 done | sort -V | tail -4
 
 echo "== From Chrome"
-# The same folder under another name: Chrome refuses to be driven in the normal one.
-ln -s "$support/Google/Chrome" "$TMPDIR/chrome-profile"
-node helper/packaging/browser_check.mjs . "$TMPDIR/chrome-profile"
+node helper/packaging/browser_check.mjs .
 tail -n 12 "$support/SakugaUpscaler/log.txt"
 
 echo "== Undo"

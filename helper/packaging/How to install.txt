@@ -3,17 +3,28 @@ Better Search for Sakugabooru
 
 1. The extension (Chrome, Edge or Brave)
 
-   - Right-click Better-Search-for-Sakugabooru.zip and choose Extract All.
+   - Unzip Better-Search-for-Sakugabooru.zip (Windows: right-click, Extract All. Mac: double-click).
      Put the folder somewhere you will keep it. If you delete it, the extension stops working.
    - Go to chrome://extensions (or edge://extensions, brave://extensions).
    - Turn on Developer mode.
    - Click Load unpacked and pick the folder you just extracted.
 
-2. The upscaler (Windows only, optional)
+2. The upscaler (optional)
 
+   On Windows 10 or 11:
    - Run Sakuga-Upscaler-Setup.exe.
    - Windows may say "Windows protected your PC" because the app is not signed.
      Only continue if you got this file from someone you trust: More info, then Run anyway.
+
+   On a Mac (macOS 12 or later):
+   - Pick your file. Apple menu > About This Mac says which chip you have:
+     Apple M1 or newer:  Sakuga-Upscaler-Mac-arm64.pkg
+     Intel:              Sakuga-Upscaler-Mac-x86_64.pkg
+   - Open it. macOS will refuse because the app is not signed.
+     Only continue if you got this file from someone you trust:
+     System Settings > Privacy & Security, scroll down, Open Anyway. Then open it again.
+
+   Then, on either one:
    - On sakugabooru.com open Downloads and press Check again.
 
 Now point at any clip, press the arrow in its corner and pick a size.
@@ -25,4 +36,10 @@ Updating from an older version?
 
    - Replace the old extension folder with the new one, then press the reload arrow on
      the extension's card at chrome://extensions.
-   - Run the new Sakuga-Upscaler-Setup.exe. It replaces the old app, and it is about twice as fast.
+   - Install the new upscaler the same way as before. It replaces the old one, and it is about twice as fast.
+
+Removing the upscaler
+
+   - Windows: Settings > Apps > Sakuga Upscaler > Uninstall.
+   - Mac: in Finder choose Go > Go to Folder, type ~/Library/Application Support
+     and move the SakugaUpscaler folder to the Trash. Your videos stay.
