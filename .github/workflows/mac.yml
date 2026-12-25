@@ -15,13 +15,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: brew install pkgconf nasm
       - run: bash helper/packaging/build_mac.sh
-      - uses: actions/upload-artifact@v4
+      - run: bash helper/packaging/mac/try_install.sh
+      - uses: actions/upload-artifact@v7
         with:
           name: Sakuga-Upscaler-${{ matrix.os }}
           path: release/*.pkg

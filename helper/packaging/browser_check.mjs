@@ -1,0 +1,73 @@
+// Uses the installed app from a real Chrome: finds it, downloads a clip from the site and upscales it.
+//   node browser_check.mjs <extension folder>
+// Runs in a throwaway profile. The app must be installed already.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const chrome = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const POST = 307827; // a small old clip: 640x480, 8 seconds
+const dir = mkdtempSync(join(tmpdir(), 'sakuga-browser-'));
+const downloads = join(dir, 'downloads');
+mkdirSync(join(dir, 'Default'), { recursive: true });
+mkdirSync(downloads);
+writeFileSync(join(dir, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));
+
+const browser = spawn(chrome, ['--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${dir}`,
+  '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+const [, , , to, from] = browser.stdio;
+const waiting = new Map();
+let last = 0;
+let text = '';
+from.on('data', (d) => {
+  text += d;
+  for (let i; (i = text.indexOf('\0')) >= 0; text = text.slice(i + 1)) {
+    const m = JSON.parse(text.slice(0, i));
+    const w = waiting.get(m.id);
+    waiting.delete(m.id);
+    if (w) m.error ? w.no(new Error(m.error.message)) : w.ok(m.result);
+  }
+});
+const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
+  waiting.set(++last, { ok, no });
+  to.write(JSON.stringify({ id: last, method, params, sessionId }) + '\0');
+});
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const quit = async (code, words) => {
+  console.log(words);
+  await Promise.race([send('Browser.close').catch(() => {}), sleep(3000)]);
+  process.exit(code);
+};
+setTimeout(() => quit(1, 'BAD took too long'), 240000);
+
+try {
+  const { id } = await send('Extensions.loadUnpacked', { path: resolve(process.argv[2]) });
+  const { targetId } = await send('Target.createTarget', { url: `chrome-extension://${id}/src/popup.html` });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  await sleep(2000);
+  const run = async (js) => {
+    const { result, exceptionDetails: bad } = await send('Runtime.evaluate', { expression: `(async () => ${js})()`, awaitPromise: true, returnByValue: true }, sessionId);
+    if (bad) throw new Error(bad.exception?.description || bad.text);
+    return result.value;
+  };
+  const app = await run(`(await chrome.runtime.sendMessage({ type: 'app' }))`);
+  if (!app?.version) await quit(1, `BAD Chrome can't find the app: ${JSON.stringify(app)}`);
+  console.log(`ok  Chrome found the app, version ${app.version}`);
+
+  const reply = await fetch(`https://www.sakugabooru.com/post.json?tags=id:${POST}`).catch((e) => ({ status: e.message }));
+  if (!reply.ok) await quit(0, `SKIPPED the download: the site can't be reached from here (${reply.status})`);
+  const [post] = await reply.json();
+  await run(`chrome.runtime.sendMessage(${JSON.stringify({ type: 'download', post: post.id, url: post.file_url, name: 'browser check', scale: 2, keep: true })})`);
+  let job;
+  for (const end = Date.now() + 180000; Date.now() < end; await sleep(500)) {
+    [job] = (await run(`(await chrome.storage.local.get({ downloads: [] })).downloads`)) || [];
+    if (['done', 'failed', 'cancelled'].includes(job?.stage)) break;
+  }
+  const folder = join(downloads, 'Sakugabooru');
+  const files = existsSync(folder) ? readdirSync(folder).map((f) => `${f} (${statSync(join(folder, f)).size} bytes)`) : [];
+  const good = job?.stage === 'done' && job.upscaled && files.length === 2;
+  await quit(good ? 0 : 1, `${good ? 'ok ' : 'BAD'} ${job?.stage} ${job?.error || ''} ${files.join(', ')}`);
+} catch (e) {
+  await quit(1, `BAD ${e.message}`);
+}

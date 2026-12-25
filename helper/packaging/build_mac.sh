@@ -24,7 +24,7 @@ mkdir -p "$build" "$release" "$helper/build/engine"
 echo "== Fast engine"
 clang++ -std=c++17 -fobjc-arc -O2 -Wall -Wextra "$helper/engine/engine_mac.mm" -o "$helper/build/engine/SakugaEngine" \
   -framework Foundation -framework Metal -framework MetalPerformanceShaders -framework MetalPerformanceShadersGraph
-(cd "$helper" && python3 -B engine/check.py)
+(cd "$helper" && python3 -B engine/check.py && python3 -B -m unittest discover tests)
 
 echo "== Fallback engine"
 if [ ! -x "$build/esrgan/realesrgan-ncnn-vulkan" ]; then
@@ -48,7 +48,6 @@ echo "== App"
 python3 -m venv "$build/venv"
 "$build/venv/bin/pip" install --quiet pyinstaller==6.22.3
 cd "$helper"
-"$build/venv/bin/python" -B -m unittest discover tests
 version="$("$build/venv/bin/python" -B -c 'import sakuga_helper; print(sakuga_helper.__version__)')"
 SAKUGA_ENGINE_DIR="$build/esrgan" SAKUGA_FFMPEG_DIR="$build/ffmpeg/bin" \
   "$build/venv/bin/pyinstaller" --noconfirm --log-level WARN --distpath "$build/dist" --workpath "$build/work" "$packaging/helper.spec"

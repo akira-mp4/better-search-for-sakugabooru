@@ -11,8 +11,11 @@ from pathlib import Path
 HOME = tempfile.mkdtemp(prefix="sakuga-test-")
 os.environ["SAKUGA_UPSCALER_HOME"] = HOME
 
-from sakuga_helper import browsers, host, store, worker  # noqa: E402
+from sakuga_helper import browsers, host, store, system, worker  # noqa: E402
 from upscaler.pipeline import PipelineError  # noqa: E402
+
+
+FIRST_CODEC = "libx264" if system.MAC else "h264_nvenc"
 
 
 def packed(*messages):
@@ -107,6 +110,7 @@ class HelperTest(unittest.TestCase):
         finally:
             worker.Job, worker.FastJob, worker.probe = real
 
+    @unittest.skipIf(system.MAC, "Macs never try NVIDIA")
     def test_falls_back_without_nvidia(self):
         tried, job = self.run_with([worker.EncoderFailed("h264_nvenc is not available on this PC")])
         self.assertEqual(tried, [("FakeFast", "h264_nvenc", 0), ("FakeFast", "libx264", 0)])
@@ -135,7 +139,7 @@ class HelperTest(unittest.TestCase):
 
     def test_falls_back_to_small_tiles(self):
         tried, job = self.run_with([worker.EngineFailed("no DirectX 12 graphics card"), "Real-ESRGAN wrote 3 of 9 frames"])
-        self.assertEqual(tried, [("FakeFast", "h264_nvenc", 0), ("FakeJob", "h264_nvenc", 0), ("FakeJob", "h264_nvenc", worker.SMALL_TILE)])
+        self.assertEqual(tried, [("FakeFast", FIRST_CODEC, 0), ("FakeJob", FIRST_CODEC, 0), ("FakeJob", FIRST_CODEC, worker.SMALL_TILE)])
         self.assertEqual(job["state"], "done")
 
     def test_gives_up_with_plain_words(self):
