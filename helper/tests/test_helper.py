@@ -1,4 +1,5 @@
 """Run from the helper folder: python -m unittest discover tests"""
+import importlib.util
 import io
 import json
 import os
@@ -11,7 +12,10 @@ from pathlib import Path
 HOME = tempfile.mkdtemp(prefix="sakuga-test-")
 os.environ["SAKUGA_UPSCALER_HOME"] = HOME
 
-from sakuga_helper import browsers, host, store, system, worker  # noqa: E402
+from sakuga_helper import __main__ as cli, browsers, host, store, system, worker  # noqa: E402
+_hm_spec = importlib.util.spec_from_file_location("host_manifest", Path(__file__).resolve().parents[1] / "packaging" / "host_manifest.py")
+host_manifest = importlib.util.module_from_spec(_hm_spec)
+_hm_spec.loader.exec_module(host_manifest)
 from upscaler.pipeline import PipelineError  # noqa: E402
 
 
@@ -128,14 +132,43 @@ class HelperTest(unittest.TestCase):
         support, app = self.dir / "Application Support", self.dir / "app" / "SakugaUpscaler"
         (support / "Microsoft Edge").mkdir(parents=True)
         manifest = self.dir / "m.json"
+        ff_manifest = self.dir / "m.firefox.json"
         manifest.write_text(json.dumps({"name": browsers.NAME, "path": "SakugaUpscaler.exe", "allowed_origins": ["chrome-extension://x/"]}))
+        ff_manifest.write_text(json.dumps({"name": browsers.NAME, "path": "SakugaUpscaler.exe", "allowed_extensions": ["ext@test"]}))
         files = browsers.register(manifest, app, support)
-        self.assertEqual([f.relative_to(support).parts[0] for f in files], ["Google", "Microsoft Edge"])
+        self.assertEqual([f.relative_to(support).parts[0] for f in files], ["Google", "Microsoft Edge", "Mozilla"])
         for f in files:
             self.assertEqual(f.name, "com.bettersearch.upscaler.json")
-            self.assertEqual(json.loads(f.read_text())["path"], str(app))
+            data = json.loads(f.read_text())
+            self.assertEqual(data["path"], str(app))
+            if f.relative_to(support).parts[0] == "Mozilla":
+                self.assertEqual(data["allowed_extensions"], ["ext@test"])
+                self.assertNotIn("allowed_origins", data)
+            else:
+                self.assertEqual(data["allowed_origins"], ["chrome-extension://x/"])
+                self.assertNotIn("allowed_extensions", data)
         browsers.unregister(support)
         self.assertFalse(any(f.exists() for f in files))
+
+    def test_host_manifest_writes_chrome_and_firefox(self):
+        ext_manifest = Path(__file__).resolve().parents[2] / "manifest.json"
+        out = self.dir / f"{browsers.NAME}.json"
+        host_manifest.main(str(ext_manifest), str(out))
+        chrome_data = json.loads(out.read_text(encoding="utf-8"))
+        ff_data = json.loads(out.with_suffix(".firefox.json").read_text(encoding="utf-8"))
+        self.assertEqual(chrome_data["name"], browsers.NAME)
+        self.assertIn("allowed_origins", chrome_data)
+        self.assertNotIn("allowed_extensions", chrome_data)
+        self.assertEqual(ff_data["name"], browsers.NAME)
+        self.assertEqual(ff_data["allowed_extensions"], ["better-search-sakugabooru@akira-mp4"])
+        self.assertNotIn("allowed_origins", ff_data)
+
+    def test_recognizes_chrome_and_firefox_launch_args(self):
+        self.assertTrue(cli._from_browser(["chrome-extension://abcdef/"]))
+        self.assertTrue(cli._from_browser([r"C:\App\com.bettersearch.upscaler.firefox.json", "better-search-sakugabooru@akira-mp4"]))
+        self.assertTrue(cli._from_browser(["/Users/me/Library/Application Support/Mozilla/NativeMessagingHosts/com.bettersearch.upscaler.json", "better-search-sakugabooru@akira-mp4"]))
+        self.assertFalse(cli._from_browser([]))
+        self.assertFalse(cli._from_browser(["--register"]))
 
     def test_falls_back_to_small_tiles(self):
         tried, job = self.run_with([worker.EngineFailed("no DirectX 12 graphics card"), "Real-ESRGAN wrote 3 of 9 frames"])

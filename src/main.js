@@ -1,6 +1,7 @@
 // Decides what to put where: the full results page on /post, just the better search box elsewhere.
 (async () => {
   const SBP = globalThis.SBP;
+  const ext = globalThis.browser ?? chrome;
   const { h } = SBP;
   const onList = /^\/post(\/index)?\/?$/.test(location.pathname);
   const html = document.documentElement;
@@ -21,7 +22,7 @@
   }
 
   function mountTray() {
-    const tray = new SBP.Tray({ ask: (message) => chrome.runtime.sendMessage(message).catch(() => ({})) });
+    const tray = new SBP.Tray({ ask: (message) => ext.runtime.sendMessage(message).catch(() => ({})) });
     const { el, root } = host('sbp-tray');
     root.append(tray.el);
     document.body.append(el);

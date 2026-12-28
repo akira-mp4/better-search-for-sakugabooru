@@ -1,13 +1,22 @@
 Better Search for Sakugabooru
 =============================
 
-1. The extension (Chrome, Edge or Brave)
+1. The extension
 
+   Chrome, Edge or Brave:
    - Unzip Better-Search-for-Sakugabooru.zip (Windows: right-click, Extract All. Mac: double-click).
      Put the folder somewhere you will keep it. If you delete it, the extension stops working.
    - Go to chrome://extensions (or edge://extensions, brave://extensions).
    - Turn on Developer mode.
    - Click Load unpacked and pick the folder you just extracted.
+
+   Firefox:
+   - Unzip Better-Search-for-Sakugabooru.zip.
+   - Go to about:debugging#/runtime/this-firefox.
+   - Click Load Temporary Add-on and pick manifest.json inside the folder.
+     (Firefox unloads temporary add-ons when it closes. For a permanent unsigned install,
+     use Firefox Developer Edition, Nightly or LibreWolf with xpinstall.signatures.required
+     set to false in about:config, then install the zip from about:addons.)
 
 2. The upscaler (optional)
 

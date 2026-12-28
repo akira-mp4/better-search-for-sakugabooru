@@ -4,10 +4,18 @@ from pathlib import Path
 from . import browsers, host, system, worker
 
 
+def _from_browser(argv: list[str]) -> bool:
+    return any(
+        a.startswith("chrome-extension://")
+        or (a.endswith(".json") and browsers.NAME in Path(a).name)
+        for a in argv
+    )
+
+
 def main(argv: list[str]) -> int:
     if "--worker" in argv:
         return worker.main()
-    if any(a.startswith("chrome-extension://") for a in argv):
+    if _from_browser(argv):
         return host.main()
     if system.MAC and ("--register" in argv or "--unregister" in argv):
         support = Path.home() / "Library" / "Application Support"

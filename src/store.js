@@ -1,6 +1,7 @@
 // Saved settings and the cached tag list, kept in the browser's extension storage.
 (() => {
   const SBP = (globalThis.SBP ??= {});
+  const ext = globalThis.browser ?? chrome;
 
   const DEFAULTS = {
     enabled: true,
@@ -31,8 +32,8 @@
   class Store {
     static async load() {
       const store = new Store();
-      store.values = { ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))) };
-      chrome.storage.onChanged.addListener((changes, area) => {
+      store.values = { ...DEFAULTS, ...(await ext.storage.local.get(Object.keys(DEFAULTS))) };
+      ext.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local') return;
         for (const [key, { newValue }] of Object.entries(changes)) {
           if (key in DEFAULTS) store.values[key] = newValue ?? DEFAULTS[key];
@@ -47,7 +48,7 @@
 
     set(key, value) {
       this.values[key] = value;
-      return chrome.storage.local.set({ [key]: value });
+      return ext.storage.local.set({ [key]: value });
     }
 
     toggle(key, item) {
@@ -76,10 +77,10 @@
     }
 
     async #loadIndex() {
-      const { tagCache } = await chrome.storage.local.get('tagCache');
+      const { tagCache } = await ext.storage.local.get('tagCache');
       const refresh = async () => {
         const rows = await SBP.api.allTags();
-        chrome.storage.local.set({ tagCache: { at: Date.now(), data: pack(rows) } }).catch(() => {});
+        ext.storage.local.set({ tagCache: { at: Date.now(), data: pack(rows) } }).catch(() => {});
         return rows;
       };
       if (!tagCache) return new SBP.tags.TagIndex(await refresh());

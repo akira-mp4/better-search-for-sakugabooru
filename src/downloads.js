@@ -1,6 +1,7 @@
 // Download buttons, the box they open, and the Downloads panel.
 (() => {
   const SBP = (globalThis.SBP ??= {});
+  const ext = globalThis.browser ?? chrome;
   const { h } = SBP;
   const { active, text } = SBP.jobs;
 
@@ -35,12 +36,12 @@
       this.jobs = [];
       this.app = null; // null: not known yet, false: not installed, text: its version
       this.speed = {}; // million pixels a second this PC managed last time, for each size
-      chrome.storage.local.get({ downloads: [], app: null, speed: {} }).then(({ downloads, app, speed }) => {
+      ext.storage.local.get({ downloads: [], app: null, speed: {} }).then(({ downloads, app, speed }) => {
         Object.assign(this, { app, speed });
         this.#take(downloads);
         if (app === null && supported) this.checkApp();
       });
-      chrome.storage.onChanged.addListener((changes, area) => {
+      ext.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local') return;
         if (changes.app) this.app = changes.app.newValue;
         if (changes.speed) this.speed = changes.speed.newValue || {};
@@ -49,7 +50,7 @@
       this.opener = h('button', { type: 'button', class: 'text', 'aria-haspopup': 'true', onclick: () => this.#panel() }, 'Downloads');
       this.ask = async (message) => {
         try {
-          const reply = await chrome.runtime.sendMessage(message);
+          const reply = await ext.runtime.sendMessage(message);
           this.stale = false;
           return reply || {};
         } catch {

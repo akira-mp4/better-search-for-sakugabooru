@@ -1,7 +1,8 @@
 // Downloads files and hands videos to the upscaler app, if this PC has it.
 // The page only reads the "downloads" list this keeps in storage.
-importScripts('files.js');
+if (typeof importScripts === 'function') importScripts('files.js');
 
+const ext = globalThis.browser ?? chrome;
 const HOST = 'com.bettersearch.upscaler';
 const FOLDER = 'Sakugabooru';
 const KEEP = 60;
@@ -11,10 +12,10 @@ const WITH_APP = ['queued', 'upscaling'];
 // ---- the list
 
 let jobs = [];
-const ready = chrome.storage.local.get({ downloads: [] }).then(({ downloads }) => { jobs = downloads; });
+const ready = ext.storage.local.get({ downloads: [] }).then(({ downloads }) => { jobs = downloads; });
 function save() {
   showOnToolbar();
-  return chrome.storage.local.set({ downloads: jobs });
+  return ext.storage.local.set({ downloads: jobs });
 }
 
 // The toolbar button shows how far it is, whatever page or tab is open.
@@ -22,18 +23,18 @@ let fresh = false; // something finished since the list was last looked at
 function showOnToolbar() {
   const busy = jobs.filter((j) => ACTIVE.includes(j.stage));
   const now = busy.find((j) => j.stage === 'upscaling');
-  chrome.action.setBadgeText({ text: now ? `${now.pct}%` : busy.length ? '…' : fresh ? '✓' : '' });
-  chrome.action.setBadgeBackgroundColor({ color: busy.length || !fresh ? '#f0324f' : '#1d7a40' });
-  chrome.action.setBadgeTextColor({ color: '#ffffff' });
-  chrome.action.setTitle({ title: now ? `Upscaling ${now.pct}%: ${now.name}` : 'Sakugabooru downloads' });
+  ext.action.setBadgeText({ text: now ? `${now.pct}%` : busy.length ? '…' : fresh ? '✓' : '' });
+  ext.action.setBadgeBackgroundColor({ color: busy.length || !fresh ? '#f0324f' : '#1d7a40' });
+  ext.action.setBadgeTextColor({ color: '#ffffff' });
+  ext.action.setTitle({ title: now ? `Upscaling ${now.pct}%: ${now.name}` : 'Sakugabooru downloads' });
 }
 
 async function tell(job, title, message) {
   if (!(await settings()).notify) return;
-  chrome.notifications.create(job.id, { type: 'basic', iconUrl: '/icons/128.png', title, message });
+  ext.notifications.create(job.id, { type: 'basic', iconUrl: ext.runtime.getURL('icons/128.png'), title, message });
 }
-chrome.notifications.onClicked.addListener(async (id) => {
-  chrome.notifications.clear(id);
+ext.notifications.onClicked.addListener(async (id) => {
+  ext.notifications.clear(id);
   await ready;
   await actions.show({ id });
 });
@@ -43,7 +44,7 @@ function update(job, changes) {
   return save();
 }
 
-const settings = () => chrome.storage.local.get({ upscale: 2, keepOriginal: false, notify: true });
+const settings = () => ext.storage.local.get({ upscale: 2, keepOriginal: false, notify: true });
 
 // ---- the upscaler app
 
@@ -55,7 +56,7 @@ let drops = 0;
 function connect() {
   if (port) return hello;
   hello = new Promise((resolve) => {
-    const mine = chrome.runtime.connectNative(HOST);
+    const mine = ext.runtime.connectNative(HOST);
     port = mine;
     const giveUp = setTimeout(() => { resolve(null); mine.disconnect(); if (port === mine) port = null; }, 15000);
     mine.onMessage.addListener((m) => {
@@ -66,7 +67,7 @@ function connect() {
       } else onApp(m);
     });
     mine.onDisconnect.addListener(() => {
-      void chrome.runtime.lastError; // read it so Chrome doesn't log it: usually just "not installed"
+      void ext.runtime.lastError; // read it so Chrome doesn't log it: usually just "not installed"
       clearTimeout(giveUp);
       if (port === mine) port = null;
       resolve(null);
@@ -74,7 +75,7 @@ function connect() {
     });
   });
   // Remembered so pages can label their buttons without starting the app.
-  hello.then((version) => chrome.storage.local.set({ app: version || false }));
+  hello.then((version) => ext.storage.local.set({ app: version || false }));
   restIfIdle();
   return hello;
 }
@@ -114,8 +115,8 @@ async function onApp(m) {
     await update(job, { stage: 'done', upscaled: true, file: m.file, pct: 100, eta: null });
     if (!job.keep) await removeOriginal(job);
     if (m.speed) {
-      const { speed } = await chrome.storage.local.get({ speed: {} });
-      await chrome.storage.local.set({ speed: { ...speed, [job.scale]: m.speed } });
+      const { speed } = await ext.storage.local.get({ speed: {} });
+      await ext.storage.local.set({ speed: { ...speed, [job.scale]: m.speed } });
     }
     await tell(job, 'Your upscaled clip is ready', `${job.name}\nClick to see it in its folder.`);
   } else {
@@ -128,8 +129,8 @@ async function onApp(m) {
 
 async function removeOriginal(job) {
   try {
-    await chrome.downloads.removeFile(job.downloadId);
-    await chrome.downloads.erase({ id: job.downloadId });
+    await ext.downloads.removeFile(job.downloadId);
+    await ext.downloads.erase({ id: job.downloadId });
   } catch {
     // Already moved or deleted by the user.
   }
@@ -158,14 +159,14 @@ async function start({ post, url, name, scale, keep }) {
   await save();
   if (wanted && !(await connect())) Object.assign(job, { scale: 0, noApp: true });
   try {
-    job.downloadId = await chrome.downloads.download({
+    job.downloadId = await ext.downloads.download({
       url: file.url, filename: `${FOLDER}/${job.name}.${file.ext}`, conflictAction: 'uniquify',
     });
   } catch {
-    return update(job, { stage: 'failed', error: "Chrome couldn't start the download." });
+    return update(job, { stage: 'failed', error: "The browser couldn't start the download." });
   }
   await save();
-  const [item] = await chrome.downloads.search({ id: job.downloadId });
+  const [item] = await ext.downloads.search({ id: job.downloadId });
   if (item) await onDownload(job, item.state, item.error);
 }
 
@@ -176,7 +177,7 @@ async function onDownload(job, state, error) {
     return update(job, stopped ? { stage: 'cancelled' } : { stage: 'failed', error: 'The download stopped. Check your connection.' });
   }
   if (state !== 'complete') return;
-  const [item] = await chrome.downloads.search({ id: job.downloadId });
+  const [item] = await ext.downloads.search({ id: job.downloadId });
   if (job.stage !== 'downloading') return; // two events can arrive together
   const file = item.filename.split(/[\\/]/).pop();
   if (!job.scale) return update(job, { stage: 'done', file });
@@ -186,7 +187,7 @@ async function onDownload(job, state, error) {
   }
 }
 
-chrome.downloads.onChanged.addListener(async (change) => {
+ext.downloads.onChanged.addListener(async (change) => {
   if (!change.state) return;
   await ready;
   const job = jobs.find((j) => j.downloadId === change.id);
@@ -198,7 +199,7 @@ chrome.downloads.onChanged.addListener(async (change) => {
 async function resume() {
   await ready;
   for (const job of jobs.filter((j) => j.stage === 'downloading')) {
-    const [item] = job.downloadId === undefined ? [] : await chrome.downloads.search({ id: job.downloadId });
+    const [item] = job.downloadId === undefined ? [] : await ext.downloads.search({ id: job.downloadId });
     if (item) await onDownload(job, item.state, item.error);
     else await update(job, { stage: 'failed', error: 'The download stopped.' });
   }
@@ -207,8 +208,8 @@ async function resume() {
     await sendToApp({ type: 'add', id: job.id, path: job.path, scale: job.scale });
   }
 }
-chrome.runtime.onStartup.addListener(resume);
-chrome.runtime.onInstalled.addListener(resume);
+ext.runtime.onStartup.addListener(resume);
+ext.runtime.onInstalled.addListener(resume);
 
 // ---- requests from the page
 
@@ -222,14 +223,15 @@ const actions = {
     if (!job) return;
     if (job.upscaled) await sendToApp({ type: 'show', id });
     else if (job.downloadId !== undefined) {
-      const [item] = await chrome.downloads.search({ id: job.downloadId });
-      if (item?.exists) chrome.downloads.show(job.downloadId);
-      else await update(job, { missing: true });
+      const [item] = await ext.downloads.search({ id: job.downloadId });
+      if (item?.exists) {
+        try { await ext.downloads.show(job.downloadId); } catch {}
+      } else await update(job, { missing: true });
     }
   },
   async cancel({ id }) {
     const job = jobs.find((j) => j.id === id);
-    if (job?.stage === 'downloading' && job.downloadId !== undefined) await chrome.downloads.cancel(job.downloadId);
+    if (job?.stage === 'downloading' && job.downloadId !== undefined) await ext.downloads.cancel(job.downloadId);
     else if (job && WITH_APP.includes(job.stage)) await sendToApp({ type: 'cancel', id });
   },
   async seen() {
@@ -242,8 +244,8 @@ const actions = {
   },
 };
 
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || !Object.hasOwn(actions, message.type)) return;
+ext.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== ext.runtime.id || !Object.hasOwn(actions, message.type)) return;
   ready.then(() => actions[message.type](message)).then((r) => reply(r ?? {}), (e) => reply({ error: String(e) }));
   return true;
 });

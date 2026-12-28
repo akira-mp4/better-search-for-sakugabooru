@@ -1,16 +1,26 @@
 # Better Search for Sakugabooru
 
-A browser extension for Chrome, Edge and Brave that replaces the search and post list on sakugabooru.com, and can upscale the clips you download.
+A browser extension for Chrome, Firefox, Edge and Brave that replaces the search and post list on sakugabooru.com, and can upscale the clips you download.
 
 ![The post list with filters for sort, type, score, artist and rating, and a Narrow down list](docs/filters.webp)
 
 ## Install
+
+### Chrome, Edge or Brave
 
 1. Download [Better-Search-for-Sakugabooru.zip](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest/download/Better-Search-for-Sakugabooru.zip) and unzip it somewhere you will keep it.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and pick the folder.
 5. Open https://www.sakugabooru.com/post
+
+### Firefox
+
+1. Download [Better-Search-for-Sakugabooru.zip](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest/download/Better-Search-for-Sakugabooru.zip) and unzip it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and pick `manifest.json` inside the folder.
+   (Firefox removes temporary add-ons when you close the browser. For a permanent unsigned install, use Firefox Developer Edition, Nightly, or LibreWolf with `xpinstall.signatures.required` set to `false` in `about:config`, and install the zip as an add-on from `about:addons`.)
+4. Open https://www.sakugabooru.com/post
 
 To upscale downloads too, get the Sakuga Upscaler for your computer from the [downloads page](https://github.com/akira-mp4/better-search-for-sakugabooru/releases/latest):
 

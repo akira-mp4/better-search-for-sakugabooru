@@ -158,8 +158,10 @@ p { margin: 0; }
 progress { appearance: none; display: block; width: 100%; height: 10px; margin-top: 5px; border: 0; border-radius: 5px; overflow: hidden; background: #3a3a3a; }
 progress::-webkit-progress-bar { background: #3a3a3a; }
 progress::-webkit-progress-value { background: var(--red); transition: width .4s; }
+progress::-moz-progress-bar { background: var(--red); transition: width .4s; }
 progress:indeterminate { background: linear-gradient(90deg, #3a3a3a 25%, var(--red) 50%, #3a3a3a 75%) 0 0 / 200% 100%; animation: wait 1.4s linear infinite; }
 progress:indeterminate::-webkit-progress-bar { background: none; }
+progress:indeterminate::-moz-progress-bar { background: none; }
 @keyframes wait { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { progress:indeterminate { animation: none; } }
 

@@ -1,6 +1,7 @@
 // A small box in the corner of every page on the site while something is downloading or upscaling.
 (() => {
   const SBP = (globalThis.SBP ??= {});
+  const ext = globalThis.browser ?? chrome;
   const { h } = SBP;
   const TITLE = /^(\d+%|✓) · /;
 
@@ -16,8 +17,8 @@
         h('div', { class: 'tray-head' }, this.head, this.fold,
           h('button', { type: 'button', class: 'text', onclick: () => { this.mine.clear(); this.closed = true; this.draw(); } }, 'Hide')),
         this.list);
-      chrome.storage.local.get({ downloads: [] }).then(({ downloads }) => this.take(downloads));
-      chrome.storage.onChanged.addListener((changes, area) => area === 'local' && changes.downloads && this.take(changes.downloads.newValue || []));
+      ext.storage.local.get({ downloads: [] }).then(({ downloads }) => this.take(downloads));
+      ext.storage.onChanged.addListener((changes, area) => area === 'local' && changes.downloads && this.take(changes.downloads.newValue || []));
       document.addEventListener('visibilitychange', () => this.title());
     }
 

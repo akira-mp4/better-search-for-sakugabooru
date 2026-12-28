@@ -111,3 +111,34 @@ test('only files from the site can be downloaded', () => {
     assert.equal(files.siteFile(bad), null);
   }
 });
+
+test('manifest and background script support both Chrome and Firefox', async () => {
+  const { readFileSync } = await import('node:fs');
+  const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.background.service_worker, 'src/background.js');
+  assert.deepEqual(manifest.background.scripts, ['src/files.js', 'src/background.js']);
+  assert.ok(manifest.browser_specific_settings?.gecko?.id);
+
+  // Simulate a Firefox event page: browser namespace present, no chrome or importScripts.
+  const noop = () => {};
+  const listeners = {};
+  globalThis.browser = {
+    storage: { local: { get: async () => ({ downloads: [] }), set: async () => {} } },
+    action: { setBadgeText: noop, setBadgeBackgroundColor: noop, setBadgeTextColor: noop, setTitle: noop },
+    notifications: { create: noop, clear: noop, onClicked: { addListener: noop } },
+    downloads: { onChanged: { addListener: noop } },
+    runtime: {
+      id: manifest.browser_specific_settings.gecko.id,
+      getURL: (p) => `moz-extension://test/${p}`,
+      onStartup: { addListener: noop },
+      onInstalled: { addListener: noop },
+      onMessage: { addListener: (fn) => { listeners.message = fn; } },
+    },
+  };
+  try {
+    await import('../src/background.js');
+    assert.equal(typeof listeners.message, 'function');
+  } finally {
+    delete globalThis.browser;
+  }
+});
