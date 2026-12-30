@@ -144,7 +144,57 @@ p { margin: 0; }
 .tray-head { display: flex; align-items: center; gap: 14px; }
 .tray-head strong { flex: 1; min-width: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
 .tray .jobs { margin-top: 6px; max-height: 45vh; overflow: auto; }
-.toolbar { width: 340px; }
+.toolbar { width: 340px; max-height: 560px; }
+
+/* toolbar hub popup */
+.hub { width: 380px; max-height: 560px; display: flex; flex-direction: column; background: #191919; }
+.hub-top { padding: 11px 14px 0; border-bottom: 1px solid #333; flex: none; }
+.hub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.hub-title { display: inline-flex; align-items: center; gap: 7px; font-weight: bold; font-size: 13px; letter-spacing: .01em; }
+.hub-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.hub-acts { display: flex; align-items: center; gap: 6px; }
+.hub-acts button { padding: 3px 8px; font-size: 11px; }
+.hub-search { display: flex; gap: 6px; margin-bottom: 9px; }
+.hub-search input { flex: 1; min-width: 0; height: 30px; }
+.hub-search .go { height: 30px; padding: 0 13px; }
+.hub-tabs { display: flex; gap: 2px; margin: 0 -2px; }
+.hub-tabs button {
+  position: relative; flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; padding: 6px 8px 8px; color: var(--dim); font-weight: bold; font-size: 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.hub-tabs button:hover { color: var(--text); }
+.hub-tabs button.on { color: #fff; border-bottom-color: var(--red); }
+.hub-badge { padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 10px; line-height: 15px; font-variant-numeric: tabular-nums; }
+.hub-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 11px; }
+.hub-pills { display: flex; align-items: center; gap: 5px; }
+.hub-pills button { padding: 3px 9px; font-size: 11px; border-radius: 12px; background: #262626; border-color: #3d3d3d; color: var(--dim); }
+.hub-pills button:hover { color: #fff; border-color: #666; }
+.hub-pills button.on { background: #3a1820; border-color: var(--red); color: #fff; }
+.hub-pills .hub-refresh { margin-left: auto; border-radius: 3px; padding: 3px 8px; }
+.hub-hero, .hub-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hub-hero .thumb { border-radius: 4px; }
+.hub-card .thumb { border-radius: 3px; }
+.hub-hero .frame:hover .thumb, .hub-card .frame:hover .thumb { outline: 2px solid var(--red); }
+.hub-label { position: absolute; top: 5px; left: 5px; padding: 1px 6px; border-radius: 2px; background: var(--red); color: #fff; font-size: 10px; font-weight: bold; letter-spacing: .03em; }
+.hub-score { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 2px; background: rgb(0 0 0 / .78); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hub-meta { display: flex; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.35; }
+.hub-meta .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub-section { display: flex; flex-direction: column; gap: 6px; }
+.hub-section h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+.hub-list { display: flex; flex-direction: column; gap: 4px; }
+.hub-item { display: flex; align-items: center; gap: 6px; }
+.hub-item .hub-go { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 8px; background: #242424; border-color: #3a3a3a; }
+.hub-item .hub-go:hover { border-color: #777; }
+.hub-item .hub-del { padding: 4px 8px; background: none; border-color: transparent; color: var(--dim); }
+.hub-item .hub-del:hover { color: #fff; border-color: #555; }
+.hub-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.hub-tags button { padding: 3px 8px; font-size: 11px; background: #262626; border-color: #3d3d3d; }
+.hub-tags button:hover { border-color: var(--red); color: #fff; }
+.hub-state { padding: 24px 8px; text-align: center; color: var(--dim); }
+.hub-state button { margin-top: 8px; }
+.hub-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 3px; background: #222; border: 1px solid #353535; font-size: 11px; }
 .stack { display: flex; flex-direction: column; gap: 4px; }
 .note-box { padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: #262626; }
 .note-box button { margin-top: 8px; }

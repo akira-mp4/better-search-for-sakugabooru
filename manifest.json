@@ -15,8 +15,12 @@
     "nativeMessaging",
     "notifications"
   ],
+  "host_permissions": [
+    "https://www.sakugabooru.com/*",
+    "https://sakugabooru.com/*"
+  ],
   "action": {
-    "default_title": "Sakugabooru downloads",
+    "default_title": "Sakuga Hub",
     "default_popup": "src/popup.html"
   },
   "background": {

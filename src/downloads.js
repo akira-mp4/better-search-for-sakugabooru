@@ -6,6 +6,7 @@
   const { active, text } = SBP.jobs;
 
   const NEWEST_APP = '1.1.0'; // the first version with the fast engine
+  const SETUP_URL = 'https://github.com/akira-mp4/better-search-for-sakugabooru#install';
   const platform = navigator.userAgentData?.platform || navigator.platform;
   const mac = /mac/i.test(platform);
   const supported = mac || /win/i.test(platform);
@@ -257,11 +258,12 @@
 
     #appNote() {
       const again = h('button', { type: 'button', 'data-key': 'again', onclick: () => this.checkApp() }, 'Check again');
+      const setup = (label) => h('a', { href: SETUP_URL, target: '_blank', rel: 'noopener' }, label);
       const note = (...kids) => [h('div', { class: 'note-box' }, kids)];
       if (!supported) return note(h('p', {}, 'Upscaling only works on Windows and Mac. You get the original.'));
       if (this.app === null) return [];
-      if (!this.app) return note(h('p', {}, `To upscale, this ${mac ? 'Mac' : 'PC'} also needs the Sakuga Upscaler app. ${mac ? 'Open its installer' : 'Run Sakuga-Upscaler-Setup'}, then check again.`), again);
-      if (older(this.app, NEWEST_APP)) return note(h('p', {}, `Your upscaler app is an old, slower version. ${mac ? 'Open the new installer' : 'Run the new Sakuga-Upscaler-Setup'} to speed it up.`), again);
+      if (!this.app) return note(h('p', {}, `To upscale videos, this ${mac ? 'Mac' : 'PC'} also needs the Sakuga Upscaler app. `, setup('See how to set it up on GitHub'), ', then check again.'), again);
+      if (older(this.app, NEWEST_APP)) return note(h('p', {}, 'Your upscaler app is an old, slower version. ', setup('Get the latest installer on GitHub'), ' to speed it up, then check again.'), again);
       return [];
     }
   }
