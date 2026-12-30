@@ -14,8 +14,10 @@ def extension_id(key: str) -> str:
 def main(manifest: str, out: str) -> None:
     meta = json.loads(Path(manifest).read_text(encoding="utf-8"))
     ident = extension_id(meta["key"])
-    # Add the Chrome Web Store's ID here too if the extension is ever published there.
-    origins = [f"chrome-extension://{ident}/"]
+    origins = [
+        f"chrome-extension://{ident}/",
+        "chrome-extension://ekdclppihlmnokdaagagpianpialbllk/",  # Chrome Web Store
+    ]
     target = Path(out)
     target.parent.mkdir(parents=True, exist_ok=True)
     base = {
