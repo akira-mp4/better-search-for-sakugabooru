@@ -195,6 +195,17 @@ p { margin: 0; }
 .hub-state { padding: 24px 8px; text-align: center; color: var(--dim); }
 .hub-state button { margin-top: 8px; }
 .hub-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 3px; background: #222; border: 1px solid #353535; font-size: 11px; }
+.hub-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; border-top: 1px solid #333; background: #141414; font-size: 11px;
+}
+.hub-foot a { text-decoration: none; color: var(--dim); }
+.hub-foot a:hover { color: #fff; text-decoration: underline; }
+.hub-foot a.hub-kofi {
+  padding: 3px 9px; border-radius: 12px; border: 1px solid #5a2630; background: #2b161b;
+  color: #ff9aa8; font-weight: bold;
+}
+.hub-foot a.hub-kofi:hover { border-color: var(--red); background: var(--red); color: #fff; text-decoration: none; }
 .stack { display: flex; flex-direction: column; gap: 4px; }
 .note-box { padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: #262626; }
 .note-box button { margin-top: 8px; }

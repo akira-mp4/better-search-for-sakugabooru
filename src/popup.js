@@ -7,6 +7,8 @@
 
   const ORIGIN = 'https://www.sakugabooru.com';
   const SETUP_URL = 'https://github.com/akira-mp4/better-search-for-sakugabooru#install';
+  const SITE_URL = 'https://aniops.cc/';
+  const KOFI_URL = 'https://ko-fi.com/aklra';
   const CACHE_MS = 15 * 60 * 1000;
   const EXPLORE = [
     'yutaka_nakamura', 'effects', 'fighting', 'smears', 'impact_frames',
@@ -172,7 +174,11 @@
     }, searchInput, h('button', { type: 'submit', class: 'go' }, 'Go')),
     tabsEl);
 
-  const hub = h('div', { class: 'hub' }, header, bodyEl);
+  const footer = h('div', { class: 'hub-foot' },
+    h('a', { href: SITE_URL, target: '_blank', rel: 'noopener' }, 'Visit aniops.cc ↗'),
+    h('a', { class: 'hub-kofi', href: KOFI_URL, target: '_blank', rel: 'noopener' }, '♥ Support on Ko-fi'));
+
+  const hub = h('div', { class: 'hub' }, header, bodyEl, footer);
   host.attachShadow({ mode: 'open' }).append(h('style', {}, SBP.css), h('div', { class: 'root' }, hub));
 
   // ---- rendering
